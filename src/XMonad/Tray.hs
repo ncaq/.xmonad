@@ -16,15 +16,21 @@ import XMonad
 import XMonad.Hooks.StatusBar
 import XMonad.Prelude (safeGetWindowAttributes)
 import XMonad.StackSet qualified as W
-import XMonad.Util.Hacks
+import XMonad.Util.ExtensibleState qualified as XS
+
+-- | 見つけたトレイのウィンドウを覚えておく状態です。
+-- 覚えておくことで、ほかのウィンドウのイベントのたびにトレイを探し直さずに済みます。
+newtype TrayWindow = TrayWindow (Maybe Window)
+
+instance ExtensionClass TrayWindow where
+  initialValue = TrayWindow Nothing
 
 -- | トレイの起動とxmobarの空白の初期化を行います。
 trayStartupHook :: X ()
 trayStartupHook = do
-  -- xmonadの再起動ではトレイが動き続けているので、その幅から空白を計算し直します。
-  -- 空白の計算と起動するかの判断が食い違わないように、問い合わせは1回だけにします。
-  trayWidth <- getTrayWidth
-  setTrayPadding $ maybe 0 fromIntegral trayWidth
+  -- xmonadの再起動ではトレイが動き続けているので、それを探して空白を計算し直します。
+  -- 空白の計算と起動するかの判断が食い違わないように、探すのは1回だけにします。
+  tray <- syncTray
   barHeight <- liftIO getBarHeight
   -- SNI(StatusNotifierItem)をXEmbedに変換してstalonetrayで表示できるようにする。
   -- trayscaleなどのSNIアプリケーション向け。
@@ -36,7 +42,7 @@ trayStartupHook = do
   -- xmobarと同じモニタ0の右上にバーと同じ高さで置き、
   -- アイコンが増えたら左へ伸ばす。
   -- strutの自動判定で右端が予約されないように上端を明示する。
-  when (isNothing trayWidth) $
+  when (isNothing tray) $
     spawn $
       unwords
         [ "stalonetray"
@@ -52,18 +58,41 @@ trayStartupHook = do
 
 -- | トレイの幅が変わるたびと、トレイが消えた時にxmobarの空白の幅を更新します。
 trayEventHook :: Event -> X All
-trayEventHook e = trayPaddingEventHook isTray setTrayPadding e <> trayDestroyEventHook e
+trayEventHook ConfigureEvent{ev_window = w, ev_width = width} = do
+  whenX (isTrayWindow w) $ do
+    XS.put $ TrayWindow $ Just w
+    setTrayPadding $ fromIntegral width
+  mempty
+trayEventHook DestroyWindowEvent{ev_window = w} = do
+  TrayWindow tray <- XS.get
+  -- 覚えているトレイが壊された時だけ空白を最小幅に戻します。
+  -- ほかのウィンドウが壊された時はトレイを探し直しません。
+  when (tray == Just w) $ do
+    XS.put $ TrayWindow Nothing
+    setTrayPadding 0
+  mempty
+trayEventHook _ = mempty
 
--- | ウィンドウが壊された時に、トレイが消えていればxmobarの空白を最小幅に戻します。
--- 壊されたウィンドウのクラス名はもう取れないので、
--- どのウィンドウが壊された時もトレイの幅を数え直します。
-trayDestroyEventHook :: Event -> X All
-trayDestroyEventHook DestroyWindowEvent{} = refreshTrayPadding >> mempty
-trayDestroyEventHook _ = mempty
+-- | イベントのウィンドウがトレイかを判定します。
+-- 覚えているトレイがあればウィンドウIDを比べるだけで済ませ、
+-- 覚えていない時だけクラス名を問い合わせます。
+isTrayWindow :: Window -> X Bool
+isTrayWindow w = do
+  TrayWindow tray <- XS.get
+  maybe (runQuery isTray w) (return . (== w)) tray
 
--- | 今あるトレイのウィンドウの幅から、xmobarの右端に空ける空白を設定し直します。
+-- | トレイを探し直して、xmobarの右端に空ける空白を設定し直します。
 refreshTrayPadding :: X ()
-refreshTrayPadding = getTrayWidth >>= setTrayPadding . maybe 0 fromIntegral
+refreshTrayPadding = void syncTray
+
+-- | トレイを探し直して覚え直し、その幅からxmobarの空白を設定します。
+-- 見つかったトレイのウィンドウを返します。
+syncTray :: X (Maybe Window)
+syncTray = do
+  tray <- findTray
+  XS.put $ TrayWindow $ fst <$> tray
+  setTrayPadding $ maybe 0 (fromIntegral . snd) tray
+  return $ fst <$> tray
 
 -- | トレイのウィンドウを判定します。
 isTray :: Query Bool
@@ -87,9 +116,9 @@ getScreen0Width = withWindowSet $ \ws ->
     maybe 0 (fromIntegral . rect_width . screenRect . W.screenDetail) $
       L.find ((== 0) . W.screen) (W.screens ws)
 
--- | 既に動いているトレイのウィンドウの幅を取得します。
-getTrayWidth :: X (Maybe Dimension)
-getTrayWidth = withDisplay $ \dpy -> do
+-- | 既に動いているトレイのウィンドウとその幅を探します。
+findTray :: X (Maybe (Window, Dimension))
+findTray = withDisplay $ \dpy -> do
   rootw <- asks theRoot
   (_, _, ws) <- io $ queryTree dpy rootw
   trays <- filterM (runQuery isTray) ws
@@ -97,4 +126,4 @@ getTrayWidth = withDisplay $ \dpy -> do
     [] -> return Nothing
     -- 見つけてから属性を取るまでの間にトレイが終了していれば、
     -- 例外で止めずにトレイが無いものとして扱います。
-    (tray : _) -> fmap (fromIntegral . wa_width) <$> safeGetWindowAttributes tray
+    (tray : _) -> fmap (\wa -> (tray, fromIntegral $ wa_width wa)) <$> safeGetWindowAttributes tray
