@@ -53,6 +53,8 @@ library
   exposed-modules:
     ByDpi
     HostChassis
+    Xmobar.AppMain
+    Xmobar.Config
     XMonad.AppMain
     XMonad.Config
     XMonad.Key
@@ -61,8 +63,6 @@ library
     XMonad.Screenshot
     XMonad.Startup
     XMonad.TouchPad
-    Xmobar.AppMain
-    Xmobar.Config
 
 common basic-executable
   import: basic
