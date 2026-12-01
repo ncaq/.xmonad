@@ -1,7 +1,7 @@
 -- | システムトレイの起動と、xmobarの右端にトレイ用の空白を空ける処理です。
 --
--- xmobarは画面の幅いっぱいに置いて、その右端にstalonetrayを重ねます。
--- xmobarの右端には、トレイの幅と画面の幅の一定割合のうち大きい方の空白を空けます。
+-- xmobarはモニタ0の幅いっぱいに置いて、その右端にstalonetrayを重ねます。
+-- xmobarの右端には、トレイの幅とモニタ0の幅の一定割合のうち大きい方の空白を空けます。
 -- トレイのアイコンが少ない間は空白の幅が変わらないので時計の位置がぶれず、
 -- アイコンが増えてトレイが一定割合を超えた時だけxmobarの表示が左へ縮みます。
 module XMonad.Tray (trayStartupHook, trayEventHook, refreshTrayPadding) where
