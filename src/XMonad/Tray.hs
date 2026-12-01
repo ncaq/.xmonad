@@ -22,8 +22,9 @@ import XMonad.Util.Hacks
 trayStartupHook :: X ()
 trayStartupHook = do
   -- xmonadの再起動ではトレイが動き続けているので、その幅から空白を計算し直します。
-  refreshTrayPadding
+  -- 空白の計算と起動するかの判断が食い違わないように、問い合わせは1回だけにします。
   trayWidth <- getTrayWidth
+  setTrayPadding $ maybe 0 fromIntegral trayWidth
   barHeight <- liftIO getBarHeight
   -- SNI(StatusNotifierItem)をXEmbedに変換してstalonetrayで表示できるようにする。
   -- trayscaleなどのSNIアプリケーション向け。
