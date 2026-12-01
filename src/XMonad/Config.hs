@@ -8,6 +8,7 @@ import XMonad.Key
 import XMonad.Layout.Spiral
 import XMonad.ManageHook
 import XMonad.Startup
+import XMonad.Tray
 
 mkMyConfig :: (MonadIO m) => m (XConfig (Choose Full (Choose (Mirror Tall) SpiralWithDir)))
 mkMyConfig = do
@@ -24,5 +25,6 @@ mkMyConfig = do
           , XMonad.keys = myKeys hostChassis
           , borderWidth = 0
           , startupHook = myStartupHook
+          , handleEventHook = trayEventHook
           , focusFollowsMouse = False
           }
