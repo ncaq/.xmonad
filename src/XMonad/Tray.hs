@@ -14,6 +14,7 @@ import Data.Monoid
 import TrayPadding
 import XMonad
 import XMonad.Hooks.StatusBar
+import XMonad.Prelude (safeGetWindowAttributes)
 import XMonad.StackSet qualified as W
 import XMonad.Util.Hacks
 
@@ -93,4 +94,6 @@ getTrayWidth = withDisplay $ \dpy -> do
   trays <- filterM (runQuery isTray) ws
   case trays of
     [] -> return Nothing
-    (tray : _) -> Just . fromIntegral . wa_width <$> io (getWindowAttributes dpy tray)
+    -- 見つけてから属性を取るまでの間にトレイが終了していれば、
+    -- 例外で止めずにトレイが無いものとして扱います。
+    (tray : _) -> fmap (fromIntegral . wa_width) <$> safeGetWindowAttributes tray
