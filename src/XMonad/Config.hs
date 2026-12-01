@@ -4,6 +4,7 @@ import HostChassis
 import XMonad
 import XMonad.Hooks.EwmhDesktops
 import XMonad.Hooks.ManageDocks
+import XMonad.Hooks.Rescreen
 import XMonad.Key
 import XMonad.Layout.Spiral
 import XMonad.ManageHook
@@ -15,16 +16,18 @@ mkMyConfig = do
   myManageHook <- mkMyManageHook
   hostChassis <- getHostChassisXMonad
   return $
-    ewmhFullscreen $
-      docks $
-        def
-          { terminal = "alacritty"
-          , layoutHook = Full ||| Mirror (Tall 0 (3 / 100) 1) ||| spiral (4 / 3)
-          , manageHook = myManageHook
-          , modMask = mod4Mask
-          , XMonad.keys = myKeys hostChassis
-          , borderWidth = 0
-          , startupHook = myStartupHook
-          , handleEventHook = trayEventHook
-          , focusFollowsMouse = False
-          }
+    -- 画面の構成が変わったらモニタ0の幅からxmobarの空白を計算し直します。
+    addAfterRescreenHook refreshTrayPadding $
+      ewmhFullscreen $
+        docks $
+          def
+            { terminal = "alacritty"
+            , layoutHook = Full ||| Mirror (Tall 0 (3 / 100) 1) ||| spiral (4 / 3)
+            , manageHook = myManageHook
+            , modMask = mod4Mask
+            , XMonad.keys = myKeys hostChassis
+            , borderWidth = 0
+            , startupHook = myStartupHook
+            , handleEventHook = trayEventHook
+            , focusFollowsMouse = False
+            }
