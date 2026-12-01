@@ -21,8 +21,8 @@ import XMonad.Util.Hacks
 trayStartupHook :: X ()
 trayStartupHook = do
   -- xmonadの再起動ではトレイが動き続けているので、その幅から空白を計算し直します。
+  refreshTrayPadding
   trayWidth <- getTrayWidth
-  setTrayPadding $ maybe 0 fromIntegral trayWidth
   barHeight <- liftIO getBarHeight
   -- SNI(StatusNotifierItem)をXEmbedに変換してstalonetrayで表示できるようにする。
   -- trayscaleなどのSNIアプリケーション向け。
@@ -48,9 +48,20 @@ trayStartupHook = do
         , "--background '#000000'"
         ]
 
--- | トレイの幅が変わるたびにxmobarの空白の幅を更新します。
+-- | トレイの幅が変わるたびと、トレイが消えた時にxmobarの空白の幅を更新します。
 trayEventHook :: Event -> X All
-trayEventHook = trayPaddingEventHook isTray setTrayPadding
+trayEventHook e = trayPaddingEventHook isTray setTrayPadding e <> trayDestroyEventHook e
+
+-- | ウィンドウが壊された時に、トレイが消えていればxmobarの空白を最小幅に戻します。
+-- 壊されたウィンドウのクラス名はもう取れないので、
+-- どのウィンドウが壊された時もトレイの幅を数え直します。
+trayDestroyEventHook :: Event -> X All
+trayDestroyEventHook DestroyWindowEvent{} = refreshTrayPadding >> mempty
+trayDestroyEventHook _ = mempty
+
+-- | 今あるトレイのウィンドウの幅から、xmobarの右端に空ける空白を設定し直します。
+refreshTrayPadding :: X ()
+refreshTrayPadding = getTrayWidth >>= setTrayPadding . maybe 0 fromIntegral
 
 -- | トレイのウィンドウを判定します。
 isTray :: Query Bool
