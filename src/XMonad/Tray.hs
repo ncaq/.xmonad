@@ -9,13 +9,13 @@ module XMonad.Tray (trayStartupHook, trayEventHook) where
 import ByDpi
 import Control.Monad
 import Data.List qualified as L
+import Data.Maybe
 import Data.Monoid
 import TrayPadding
 import XMonad
 import XMonad.Hooks.StatusBar
 import XMonad.StackSet qualified as W
 import XMonad.Util.Hacks
-import XMonad.Util.SpawnOnce
 
 -- | トレイの起動とxmobarの空白の初期化を行います。
 trayStartupHook :: X ()
@@ -29,22 +29,24 @@ trayStartupHook = do
   spawn "snixembed --fork"
   -- stalonetrayは後から起動したものがトレイの役割を奪い、
   -- 古いものは空のウィンドウとして残り続けるので、
-  -- xmonadの再起動では起動し直しません。
+  -- 既にトレイのウィンドウがある時は起動しません。
+  -- トレイが落ちていればxmonadの再起動で起動し直せます。
   -- xmobarと同じモニタ0の右上にバーと同じ高さで置き、
   -- アイコンが増えたら左へ伸ばす。
   -- strutの自動判定で右端が予約されないように上端を明示する。
-  spawnOnce $
-    unwords
-      [ "stalonetray"
-      , "--monitor 0"
-      , "--geometry 1x1-0+0"
-      , "--grow-gravity NE"
-      , "--icon-gravity NE"
-      , "--icon-size " <> show barHeight
-      , "--kludges force_icons_size"
-      , "--window-strut top"
-      , "--background '#000000'"
-      ]
+  when (isNothing trayWidth) $
+    spawn $
+      unwords
+        [ "stalonetray"
+        , "--monitor 0"
+        , "--geometry 1x1-0+0"
+        , "--grow-gravity NE"
+        , "--icon-gravity NE"
+        , "--icon-size " <> show barHeight
+        , "--kludges force_icons_size"
+        , "--window-strut top"
+        , "--background '#000000'"
+        ]
 
 -- | トレイの幅が変わるたびにxmobarの空白の幅を更新します。
 trayEventHook :: Event -> X All
