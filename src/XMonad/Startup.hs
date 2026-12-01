@@ -15,21 +15,19 @@ myStartupHook = do
     HostChassisLaptop -> myStartupHookLaptop
     _ -> return ()
   barHeight <- liftIO getBarHeight
-  -- SNI(StatusNotifierItem)をXEmbedに変換してtrayerで表示できるようにする。
+  -- SNI(StatusNotifierItem)をXEmbedに変換してstalonetrayで表示できるようにする。
   -- trayscaleなどのSNIアプリケーション向け。
   spawn "snixembed --fork"
+  -- 画面の右上にバーと同じ高さで置き、アイコンが増えたら左へ伸ばす。
   spawn $
     unwords
-      [ "trayer"
-      , "--edge top"
-      , "--align right"
-      , "--widthtype percent"
-      , "--width 10"
-      , "--heighttype pixel"
-      , "--height " <> show barHeight
-      , "--monitor primary"
-      , "--transparent true"
-      , "--alpha 255"
+      [ "stalonetray"
+      , "--geometry 1x1-0+0"
+      , "--grow-gravity NE"
+      , "--icon-gravity NE"
+      , "--icon-size " <> show barHeight
+      , "--kludges force_icons_size"
+      , "--background '#000000'"
       ]
 
 -- | ラップトップ環境での初期設定。

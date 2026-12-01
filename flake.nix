@@ -119,7 +119,7 @@
               imagemagick
               oxipng
               snixembed
-              trayer
+              stalonetray
               xinput
               xmonad-helper-bin
             ];
