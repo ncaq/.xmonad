@@ -6,6 +6,7 @@ import Control.Exception
 import Data.List qualified as L
 import HostChassis
 import System.Directory
+import TrayPadding
 import Xmobar
 
 mkConfig :: IO Config
@@ -19,8 +20,12 @@ mkConfig = do
       , dpi
       , bgColor = "#000000"
       , fgColor = "#E0E0E0"
-      , position = TopSize L 90 barHeight
-      , lowerOnStart = False
+      , -- 画面の幅いっぱいに置き、
+        -- 右端に重ねるトレイの分はxmonadが書き込む空白で空けます。
+        position = TopSize L 100 barHeight
+      , -- 起動時に重なりの一番下へ下がって、
+        -- 右端に重ねるトレイを隠さないようにします。
+        lowerOnStart = True
       , commands = runnable
       , sepChar = "%"
       , template = template
@@ -42,6 +47,7 @@ mkConfigByDevice = do
           <> maybe [] (pure . fst) temp
           <> maybe [] (pure . fst) battery
           <> [ Run $ DateZone "%F%a%T" "ja_JP.utf8" "Japan" "date" 10
+             , Run $ XPropertyLog trayPaddingProp
              ]
       tempTemplate = maybe "" ((", " <>) . snd) temp
       batteryTemplate = maybe "" ((", " <>) . snd) battery
@@ -51,6 +57,9 @@ mkConfigByDevice = do
         <> tempTemplate
         <> batteryTemplate
         <> ", %date%"
+        <> "%"
+        <> trayPaddingProp
+        <> "%"
     )
 
 getTemp :: IO (Maybe (Runnable, String))
