@@ -1,10 +1,10 @@
 module XMonad.Startup (myStartupHook) where
 
-import ByDpi
 import HostChassis
 import System.Environment
 import XMonad
 import XMonad.TouchPad
+import XMonad.Tray
 
 myStartupHook :: X ()
 myStartupHook = do
@@ -14,23 +14,7 @@ myStartupHook = do
   case hostChassis of
     HostChassisLaptop -> myStartupHookLaptop
     _ -> return ()
-  barHeight <- liftIO getBarHeight
-  -- SNI(StatusNotifierItem)をXEmbedに変換してtrayerで表示できるようにする。
-  -- trayscaleなどのSNIアプリケーション向け。
-  spawn "snixembed --fork"
-  spawn $
-    unwords
-      [ "trayer"
-      , "--edge top"
-      , "--align right"
-      , "--widthtype percent"
-      , "--width 10"
-      , "--heighttype pixel"
-      , "--height " <> show barHeight
-      , "--monitor primary"
-      , "--transparent true"
-      , "--alpha 255"
-      ]
+  trayStartupHook
 
 -- | ラップトップ環境での初期設定。
 myStartupHookLaptop :: X ()

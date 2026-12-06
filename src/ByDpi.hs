@@ -11,7 +11,7 @@ getDpi = do
       then 96
       else 144
 
--- | xmobarやtrayer-srgの高さを取得します。
+-- | xmobarやstalonetrayの高さを取得します。
 -- 単位はpixelです。
 getBarHeight :: IO Int
 getBarHeight = do
