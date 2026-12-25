@@ -222,14 +222,10 @@
               cabal-install
               fourmolu
               gtk3
-              haskell-language-server
               haskellPackages.cabal-gild
+              # プロジェクトと同じGHCでビルドされたものでないとプロジェクトを読み込めません。
+              haskellPackages.haskell-language-server
               hlint
-
-              (pkgs.writeScriptBin "haskell-language-server-wrapper" ''
-                #!${pkgs.stdenv.shell}
-                exec haskell-language-server "$@"
-              '')
             ];
           };
         };
