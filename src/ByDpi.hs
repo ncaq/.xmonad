@@ -10,9 +10,11 @@ import Graphics.X11.Xlib.Extras
 import Text.Read
 
 -- | Xのリソースの`Xft.dpi`からDPIを取得します。
--- 設定されていない場合は、Xの慣習の96とみなします。
+-- 設定されていない場合や数値として読めない場合は、HiDPIの144とみなします。
+-- Xの慣習では96ですが、これから使う環境はHiDPIの方が多いので、
+-- 96の環境の方で`Xft.dpi`を明示します。
 getDpi :: IO Double
-getDpi = fromMaybe 96 . (>>= parseXftDpi) <$> getResourceManager
+getDpi = fromMaybe 144 . (>>= parseXftDpi) <$> getResourceManager
 
 -- | `xrdb`が書き込んだXのリソースの全文を取得します。
 -- `resourceManagerString`はリソースが無いとNULLを読んで落ちるので、
