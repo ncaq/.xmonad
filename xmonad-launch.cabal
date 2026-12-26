@@ -58,7 +58,6 @@ library
     XMonad.ManageHook
     XMonad.Pp
     XMonad.Startup
-    XMonad.TouchPad
     XMonad.Tray
 
 common basic-executable

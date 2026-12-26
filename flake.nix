@@ -88,7 +88,6 @@
               xmonad-launch-static
               snixembed
               stalonetray
-              xinput
               xmonad-helper-bin
             ];
           };
