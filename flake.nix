@@ -119,8 +119,6 @@
             name = "xmonad-launch-full";
             paths = with pkgs; [
               xmonad-launch-static
-              imagemagick
-              oxipng
               snixembed
               stalonetray
               xinput
