@@ -3,15 +3,14 @@ module XMonad.Key (myKeys) where
 import Data.List qualified as L
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
-import HostChassis
 import XMonad
 import XMonad.Actions.WindowGo
 import XMonad.StackSet
 import XMonad.Util.EZConfig
 import XMonad.Util.Run
 
-myKeys :: HostChassis -> XConfig Layout -> Map (KeyMask, KeySym) (X ())
-myKeys hostChassis conf@XConfig{modMask} =
+myKeys :: XConfig Layout -> Map (KeyMask, KeySym) (X ())
+myKeys conf@XConfig{modMask} =
   mkKeymap
     conf
     [ ("M-q", kill)
@@ -38,6 +37,11 @@ myKeys hostChassis conf@XConfig{modMask} =
     , ("<XF86AudioRaiseVolume>", spawn "wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%+")
     , -- misc
       ("<Print>", spawn "flameshot gui")
+    , -- M-lにロックを割り当てておかないと、ラップトップのロックファンクションキーも動かなくなる。
+      ("M-l", spawn "loginctl lock-session")
+    , -- 意味的に適切ではないが、適切なキーがないため代用。
+      -- `touchpad-toggle`はラップトップにしか入っていないので、他の環境では何も起きない。
+      ("<XF86Calculator>", spawn "touchpad-toggle")
     , -- move to application
       ("M-o", runOrRaiseNext "libreoffice" (className ~? "libreoffice"))
     , ("M-S-o", runOrRaiseNext "obs" (className ~? "obs"))
@@ -77,16 +81,6 @@ myKeys hostChassis conf@XConfig{modMask} =
       | (i, k) <- zip (XMonad.workspaces conf) [xK_1 .. xK_9]
       , (f, m) <- [(greedyView, shiftMask), (shift, 0)]
       ]
-    <> laptopKeys
- where
-  laptopKeys =
-    mkKeymap conf $
-      if hostChassis == HostChassisLaptop
-        then
-          [ ("<XF86Calculator>", spawn "touchpad-toggle") -- 意味的に適切ではないが、適切なキーがないため代用。
-          , ("M-l", spawn "loginctl lock-session") -- M-lにロックを割り当てておかないとロックファンクションキーも動かなくなる。
-          ]
-        else []
 
 -- | クラスネームを部分一致させる。
 (~?) :: Query String -> String -> Query Bool

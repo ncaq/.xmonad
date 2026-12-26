@@ -4,7 +4,6 @@ import ByDpi
 import Control.Applicative
 import Control.Exception
 import Data.List qualified as L
-import HostChassis
 import System.Directory
 import TrayPadding
 import Xmobar
@@ -88,11 +87,14 @@ getGenericTemp = do
           then Just (Run $ MultiCoreTemp ["-t", "Temp: <max>°C"] basicRate, "%multicoretemp%")
           else Nothing
 
+-- | コンピュータ本体の電池がある時だけ電池の表示を返します。
+-- 無線マウスなどの電池も`hidpp_battery_0`のような名前で同じ場所に現れるので、
+-- 本体の電池の`BAT0`のような名前だけを対象にします。
 getBattery :: IO (Maybe (Runnable, String))
 getBattery = do
-  hostChassis <- getHostChassisNormal
+  supplies <- listDirectory "/sys/class/power_supply" `catch` (\(_ :: IOError) -> return [])
   return $
-    if hostChassis == HostChassisLaptop
+    if L.any ("BAT" `L.isPrefixOf`) supplies
       then Just (Run $ Battery ["-t", "Bat: <acstatus> <left>%"] basicRate, "%battery%")
       else Nothing
 

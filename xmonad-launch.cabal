@@ -33,11 +33,8 @@ common basic
   build-depends:
     base,
     containers,
-    convertible,
     directory,
     hostname,
-    process,
-    text,
     xmobar,
     xmonad,
     xmonad-contrib,
@@ -48,7 +45,6 @@ library
   -- cabal-gild: discover ./src
   exposed-modules:
     ByDpi
-    HostChassis
     TrayPadding
     Xmobar.AppMain
     Xmobar.Config
