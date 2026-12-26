@@ -7,7 +7,6 @@ import HostChassis
 import XMonad
 import XMonad.Actions.WindowGo
 import XMonad.StackSet
-import XMonad.TouchPad
 import XMonad.Util.EZConfig
 
 myKeys :: HostChassis -> XConfig Layout -> Map (KeyMask, KeySym) (X ())
@@ -78,7 +77,7 @@ myKeys hostChassis conf@XConfig{modMask} =
     mkKeymap conf $
       if hostChassis == HostChassisLaptop
         then
-          [ ("<XF86Calculator>", toggleTouchPad) -- 意味的に適切ではないが、適切なキーがないため代用。
+          [ ("<XF86Calculator>", spawn "touchpad-toggle") -- 意味的に適切ではないが、適切なキーがないため代用。
           , ("M-l", spawn "loginctl lock-session") -- M-lにロックを割り当てておかないとロックファンクションキーも動かなくなる。
           ]
         else []
