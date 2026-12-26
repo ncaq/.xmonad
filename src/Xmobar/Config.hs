@@ -12,7 +12,6 @@ mkConfig :: IO Config
 mkConfig = do
   (runnable, template) <- mkConfigByDevice
   dpi <- getDpi
-  barHeight <- getBarHeight
   return
     defaultConfig
       { font = "monospace"
@@ -21,7 +20,7 @@ mkConfig = do
       , fgColor = "#E0E0E0"
       , -- 画面の幅いっぱいに置き、
         -- 右端に重ねるトレイの分はxmonadが書き込む空白で空けます。
-        position = TopSize L 100 barHeight
+        position = TopSize L 100 $ barHeightForDpi dpi
       , -- 起動時に重なりの一番下へ下がって、
         -- 右端に重ねるトレイを隠さないようにします。
         lowerOnStart = True
