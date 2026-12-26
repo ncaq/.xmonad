@@ -1,3 +1,7 @@
+[default.extend-identifiers]
+# X11パッケージのアトムの定数名。先頭の`r`が分割されて"ESOURCE"をtypoと判定する。
+rESOURCE_MANAGER = "rESOURCE_MANAGER"
+
 [default.extend-words]
 # Part of "RGBa" (Pillow's pre-multiplied alpha RGB mode)
 Ba = "Ba"

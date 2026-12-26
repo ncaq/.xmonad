@@ -34,7 +34,7 @@ common basic
     base,
     containers,
     directory,
-    hostname,
+    X11,
     xmobar,
     xmonad,
     xmonad-contrib,
