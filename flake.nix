@@ -9,10 +9,6 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    gtk2hs = {
-      url = "github:ncaq/gtk2hs/260805611e54e60383c1d98c5c0a29ad9c2efe7f";
-      flake = false;
-    };
   };
 
   outputs =
@@ -47,34 +43,6 @@
             pkgs.haskell.packages."ghc${builtins.replaceStrings [ "." ] [ "" ] cabalHaskellGhcVersion}".override
               {
                 overrides = hself: hsuper: {
-                  # gtk2hs packages from inputs.gtk2hs
-                  # gtk2hsの固定はここだけで行い、`cabal.project`には`source-repository-package`を書きません。
-                  # 書くとdevShellのcabalがNixでビルド済みのgtk2hsを使わずにソースからビルドしようとして、
-                  # haskell-language-serverがプロジェクトを読み込めなくなります。
-                  # callCabal2nixの第3引数でpkg-config依存のHaskellパッケージ名との衝突を解決する。
-                  # cabal2nixはpkgconfig-dependsもHaskellパッケージセットから探すため、
-                  # glib, cairo等のシステムライブラリ名がHaskellパッケージ名と衝突して無限再帰になる。
-                  gtk2hs-buildtools = hself.callCabal2nix "gtk2hs-buildtools" (inputs.gtk2hs + "/tools") { };
-                  # cabal2nixはpkgconfig-dependsの名前をそのまま関数引数にするため、
-                  # システムライブラリ名がHaskellパッケージ名と衝突する。
-                  # 第3引数で明示的にシステムパッケージを渡して衝突を解決する。
-                  glib = hself.callCabal2nix "glib" (inputs.gtk2hs + "/glib") {
-                    inherit (pkgs) glib;
-                  };
-                  cairo = hself.callCabal2nix "cairo" (inputs.gtk2hs + "/cairo") {
-                    inherit (pkgs) cairo;
-                  };
-                  gio = hself.callCabal2nix "gio" (inputs.gtk2hs + "/gio") {
-                    system-glib = pkgs.glib;
-                  };
-                  pango = hself.callCabal2nix "pango" (inputs.gtk2hs + "/pango") {
-                    inherit (pkgs) pango;
-                  };
-                  # cabal2nixはgtk3パッケージとして生成する(gtk/ディレクトリだがcabal名がgtk3)
-                  gtk3 = hself.callCabal2nix "gtk3" (inputs.gtk2hs + "/gtk") {
-                    inherit (pkgs) gtk3;
-                  };
-
                   # xmobar with flags
                   xmobar = pkgs.haskell.lib.compose.enableCabalFlag "with_datezone" (
                     pkgs.haskell.lib.compose.enableCabalFlag "with_threaded" hsuper.xmobar
@@ -222,7 +190,6 @@
               # プロジェクト関連ツール。
               cabal-install
               fourmolu
-              gtk3
               haskellPackages.cabal-gild
               # プロジェクトと同じGHCでビルドされたものでないとプロジェクトを読み込めません。
               haskellPackages.haskell-language-server
