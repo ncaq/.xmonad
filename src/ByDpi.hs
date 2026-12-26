@@ -11,8 +11,9 @@ getDpi = do
       then 96
       else 144
 
--- | xmobarやstalonetrayの高さを取得します。
+-- | xmobarの高さを取得します。
 -- 単位はpixelです。
+-- 変える時はdotfilesのstalonetrayの`icon_size`も揃えます。
 getBarHeight :: IO Int
 getBarHeight = do
   dpi <- getDpi

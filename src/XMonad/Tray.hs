@@ -1,15 +1,14 @@
--- | システムトレイの起動と、xmobarの右端にトレイ用の空白を空ける処理です。
+-- | xmobarの右端にシステムトレイ用の空白を空ける処理です。
+-- トレイのstalonetray自体はdotfilesのhome-managerがsystemdのユーザサービスとして起動します。
 --
 -- xmobarはモニタ0の幅いっぱいに置いて、その右端にstalonetrayを重ねます。
 -- xmobarの右端には、トレイの幅とモニタ0の幅の一定割合のうち大きい方の空白を空けます。
 -- トレイのアイコンが少ない間は空白の幅が変わらないので時計の位置がぶれず、
 -- アイコンが増えてトレイが一定割合を超えた時だけxmobarの表示が左へ縮みます。
-module XMonad.Tray (trayStartupHook, trayEventHook, refreshTrayPadding) where
+module XMonad.Tray (trayEventHook, refreshTrayPadding) where
 
-import ByDpi
 import Control.Monad
 import Data.List qualified as L
-import Data.Maybe
 import Data.Monoid
 import TrayPadding
 import XMonad
@@ -24,37 +23,6 @@ newtype TrayWindow = TrayWindow (Maybe Window)
 
 instance ExtensionClass TrayWindow where
   initialValue = TrayWindow Nothing
-
--- | トレイの起動とxmobarの空白の初期化を行います。
-trayStartupHook :: X ()
-trayStartupHook = do
-  -- xmonadの再起動ではトレイが動き続けているので、それを探して空白を計算し直します。
-  -- 空白の計算と起動するかの判断が食い違わないように、探すのは1回だけにします。
-  tray <- syncTray
-  barHeight <- liftIO getBarHeight
-  -- SNI(StatusNotifierItem)をXEmbedに変換してstalonetrayで表示できるようにする。
-  -- trayscaleなどのSNIアプリケーション向け。
-  spawn "snixembed --fork"
-  -- stalonetrayは後から起動したものがトレイの役割を奪い、
-  -- 古いものは空のウィンドウとして残り続けるので、
-  -- 既にトレイのウィンドウがある時は起動しません。
-  -- トレイが落ちていればxmonadの再起動で起動し直せます。
-  -- xmobarと同じモニタ0の右上にバーと同じ高さで置き、
-  -- アイコンが増えたら左へ伸ばす。
-  -- strutの自動判定で右端が予約されないように上端を明示する。
-  when (isNothing tray) $
-    spawn $
-      unwords
-        [ "stalonetray"
-        , "--monitor 0"
-        , "--geometry 1x1-0+0"
-        , "--grow-gravity NE"
-        , "--icon-gravity NE"
-        , "--icon-size " <> show barHeight
-        , "--kludges force_icons_size"
-        , "--window-strut top"
-        , "--background '#000000'"
-        ]
 
 -- | トレイの幅が変わるたびと、トレイが消えた時にxmobarの空白の幅を更新します。
 trayEventHook :: Event -> X All
@@ -81,18 +49,12 @@ isTrayWindow w = do
   TrayWindow tray <- XS.get
   maybe (runQuery isTray w) (return . (== w)) tray
 
--- | トレイを探し直して、xmobarの右端に空ける空白を設定し直します。
+-- | トレイを探し直して覚え直し、その幅からxmobarの右端に空ける空白を設定し直します。
 refreshTrayPadding :: X ()
-refreshTrayPadding = void syncTray
-
--- | トレイを探し直して覚え直し、その幅からxmobarの空白を設定します。
--- 見つかったトレイのウィンドウを返します。
-syncTray :: X (Maybe Window)
-syncTray = do
+refreshTrayPadding = do
   tray <- findTray
   XS.put $ TrayWindow $ fst <$> tray
   setTrayPadding $ maybe 0 (fromIntegral . snd) tray
-  return $ fst <$> tray
 
 -- | トレイのウィンドウを判定します。
 isTray :: Query Bool

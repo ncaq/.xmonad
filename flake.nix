@@ -51,12 +51,6 @@
                 };
               };
 
-          xmonad-helper-bin = pkgs.runCommand "xmonad-helper-bin" { } ''
-            mkdir -p $out/bin
-            cp ${./bin}/* $out/bin/
-            chmod +x $out/bin/*
-          '';
-
           # cabal2nixが生成する生のパッケージはライブラリとhaddockを出力に含み、
           # 依存するHaskellライブラリの`out`と`doc`が実行時の閉包に残ります。
           # 実行ファイルだけが必要なので`justStaticExecutables`で包んで、
@@ -81,20 +75,10 @@
               '';
             }))
           ];
-
-          xmonad-launch-full = pkgs.symlinkJoin {
-            name = "xmonad-launch-full";
-            paths = with pkgs; [
-              xmonad-launch-static
-              snixembed
-              stalonetray
-              xmonad-helper-bin
-            ];
-          };
         in
         {
           packages = {
-            default = xmonad-launch-full;
+            default = xmonad-launch-static;
           };
 
           checks = {
