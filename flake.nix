@@ -28,28 +28,20 @@
           ...
         }:
         let
-          # `cabal.project`の`with-compiler`で指定したGHCバージョンを尊重し、
-          # 対応するnixpkgsのパッケージセットを選択します。
-          # こうすることでGHCバージョンの管理が`cabal.project`に一元化されます。
-          cabalHaskellGhcVersion =
-            let
-              m = builtins.match ".*with-compiler:[[:space:]]*ghc-([0-9.]+).*" (
-                builtins.readFile ./cabal.project
+          # GHCとHaskellパッケージのバージョンはnixpkgsの標準のパッケージセットに従います。
+          # バイナリキャッシュが効きやすく、nixpkgsの更新に自動で追随できます。
+          # `cabal.project`に`with-compiler`を書くとバージョンの管理が二重になるので書きません。
+          # cabalは開発環境の`PATH`にある同じGHCを使います。
+          haskellPackages = pkgs.haskellPackages.override {
+            overrides = hself: hsuper: {
+              # xmobar with flags
+              xmobar = pkgs.haskell.lib.compose.enableCabalFlag "with_datezone" (
+                pkgs.haskell.lib.compose.enableCabalFlag "with_threaded" hsuper.xmobar
               );
-            in
-            if m == null then throw "cabal.projectにwith-compilerが見つかりません" else builtins.head m;
-          haskellPackages =
-            pkgs.haskell.packages."ghc${builtins.replaceStrings [ "." ] [ "" ] cabalHaskellGhcVersion}".override
-              {
-                overrides = hself: hsuper: {
-                  # xmobar with flags
-                  xmobar = pkgs.haskell.lib.compose.enableCabalFlag "with_datezone" (
-                    pkgs.haskell.lib.compose.enableCabalFlag "with_threaded" hsuper.xmobar
-                  );
 
-                  xmonad-launch = hself.callCabal2nix "xmonad-launch" inputs.self { };
-                };
-              };
+              xmonad-launch = hself.callCabal2nix "xmonad-launch" inputs.self { };
+            };
+          };
 
           # cabal2nixが生成する生のパッケージはライブラリとhaddockを出力に含み、
           # 依存するHaskellライブラリの`out`と`doc`が実行時の閉包に残ります。
