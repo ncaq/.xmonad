@@ -1,5 +1,6 @@
 module Xmobar.AppMain (appMain) where
 
+import Himari
 import Xmobar
 import Xmobar.Config
 

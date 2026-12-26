@@ -1,28 +1,28 @@
 module XMonad.Key (myKeys) where
 
 import Data.List qualified as L
-import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
+import Himari
 import XMonad
 import XMonad.Actions.WindowGo
-import XMonad.StackSet
+import XMonad.StackSet qualified as W
 import XMonad.Util.EZConfig
 import XMonad.Util.Run
 
 myKeys :: XConfig Layout -> Map (KeyMask, KeySym) (X ())
-myKeys conf@XConfig{modMask} =
+myKeys conf =
   mkKeymap
     conf
     [ ("M-q", kill)
     , ("M-<Space>", sendMessage NextLayout)
-    , ("M-S-<Space>", setLayout $ XMonad.layoutHook conf)
+    , ("M-S-<Space>", setLayout conf.layoutHook)
     , -- move focus up or down the window stack
-      ("M-<Tab>", windows focusDown)
-    , ("M-S-<Tab>", windows focusUp)
+      ("M-<Tab>", windows W.focusDown)
+    , ("M-S-<Tab>", windows W.focusUp)
     , -- modifying the window order
-      ("M-<Return>", windows swapMaster)
-    , ("M-j", windows swapDown)
-    , ("M-k", windows swapUp)
+      ("M-<Return>", windows W.swapMaster)
+    , ("M-j", windows W.swapDown)
+    , ("M-k", windows W.swapUp)
     , -- resizing the master/slave ratio
       ("M-a", sendMessage Shrink)
     , ("M-e", sendMessage Expand)
@@ -30,7 +30,7 @@ myKeys conf@XConfig{modMask} =
       ("M-,", sendMessage (IncMasterN 1))
     , ("M-.", sendMessage (IncMasterN (-1)))
     , -- floating layer support
-      ("M-;", withFocused $ windows . sink)
+      ("M-;", withFocused $ windows . W.sink)
     , -- audio
       ("<XF86AudioMute>", spawn "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
     , ("<XF86AudioLowerVolume>", spawn "wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-")
@@ -77,11 +77,11 @@ myKeys conf@XConfig{modMask} =
     , ("M-S-z", runOrRaiseNext "zoom" (className =? "zoom"))
     ]
     <> Map.fromList
-      [ ((m .|. modMask, k), windows $ f i)
-      | (i, k) <- zip (XMonad.workspaces conf) [xK_1 .. xK_9]
-      , (f, m) <- [(greedyView, shiftMask), (shift, 0)]
+      [ ((m .|. conf.modMask, k), windows $ f i)
+      | (i, k) <- zip conf.workspaces [xK_1 .. xK_9]
+      , (f, m) <- [(W.greedyView, shiftMask), (W.shift, 0)]
       ]
 
 -- | クラスネームを部分一致させる。
 (~?) :: Query String -> String -> Query Bool
-a ~? b = fmap (L.isInfixOf b) a
+a ~? b = L.isInfixOf b <$> a

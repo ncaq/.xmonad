@@ -20,6 +20,23 @@
         "type": "github"
       }
     },
+    "himari-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798126960,
+        "narHash": "sha256-QhPQdLyw91Br+Vk6teGwnQGEq+dcw9Ak+hosstL+aaY=",
+        "owner": "ncaq",
+        "repo": "himari",
+        "rev": "fc9b908ebd0788882b4f1203f31dd56e5cc9b3fb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ncaq",
+        "ref": "v1.2.0.0",
+        "repo": "himari",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797992934,
@@ -39,6 +56,7 @@
     "root": {
       "inputs": {
         "flake-parts": "flake-parts",
+        "himari-src": "himari-src",
         "nixpkgs": "nixpkgs",
         "treefmt-nix": "treefmt-nix"
       }
