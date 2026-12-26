@@ -6,7 +6,6 @@ import Data.Map.Strict qualified as Map
 import HostChassis
 import XMonad
 import XMonad.Actions.WindowGo
-import XMonad.Screenshot
 import XMonad.StackSet
 import XMonad.TouchPad
 import XMonad.Util.EZConfig
@@ -38,7 +37,7 @@ myKeys hostChassis conf@XConfig{modMask} =
     , ("<XF86AudioLowerVolume>", spawn "wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-")
     , ("<XF86AudioRaiseVolume>", spawn "wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%+")
     , -- misc
-      ("<Print>", takeScreenshot)
+      ("<Print>", spawn "flameshot gui")
     , -- move to application
       ("M-o", runOrRaiseNext "libreoffice" (className ~? "libreoffice"))
     , ("M-S-o", runOrRaiseNext "obs" (className ~? "obs"))
