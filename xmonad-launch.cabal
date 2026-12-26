@@ -57,7 +57,6 @@ library
     XMonad.Key
     XMonad.ManageHook
     XMonad.Pp
-    XMonad.Startup
     XMonad.Tray
 
 common basic-executable

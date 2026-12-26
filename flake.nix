@@ -75,19 +75,10 @@
               '';
             }))
           ];
-
-          xmonad-launch-full = pkgs.symlinkJoin {
-            name = "xmonad-launch-full";
-            paths = with pkgs; [
-              xmonad-launch-static
-              snixembed
-              stalonetray
-            ];
-          };
         in
         {
           packages = {
-            default = xmonad-launch-full;
+            default = xmonad-launch-static;
           };
 
           checks = {
