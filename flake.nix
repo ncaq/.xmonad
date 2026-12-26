@@ -48,6 +48,9 @@
               {
                 overrides = hself: hsuper: {
                   # gtk2hs packages from inputs.gtk2hs
+                  # gtk2hsの固定はここだけで行い、`cabal.project`には`source-repository-package`を書きません。
+                  # 書くとdevShellのcabalがNixでビルド済みのgtk2hsを使わずにソースからビルドしようとして、
+                  # haskell-language-serverがプロジェクトを読み込めなくなります。
                   # callCabal2nixの第3引数でpkg-config依存のHaskellパッケージ名との衝突を解決する。
                   # cabal2nixはpkgconfig-dependsもHaskellパッケージセットから探すため、
                   # glib, cairo等のシステムライブラリ名がHaskellパッケージ名と衝突して無限再帰になる。
@@ -222,14 +225,10 @@
               cabal-install
               fourmolu
               gtk3
-              haskell-language-server
               haskellPackages.cabal-gild
+              # プロジェクトと同じGHCでビルドされたものでないとプロジェクトを読み込めません。
+              haskellPackages.haskell-language-server
               hlint
-
-              (pkgs.writeScriptBin "haskell-language-server-wrapper" ''
-                #!${pkgs.stdenv.shell}
-                exec haskell-language-server "$@"
-              '')
             ];
           };
         };
