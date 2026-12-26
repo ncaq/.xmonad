@@ -1,6 +1,6 @@
 module XMonad.ManageHook (mkMyManageHook) where
 
-import Data.Ratio
+import Himari
 import XMonad
 import XMonad.Hooks.ManageHelpers
 import XMonad.Layout.IndependentScreens
@@ -52,19 +52,19 @@ isFlameshotOverlay =
 doFloatAsRequested :: ManageHook
 doFloatAsRequested = do
   w <- ask
-  attributes <- liftX $ withDisplay $ \d -> io $ getWindowAttributes d w
-  doF $ \ws ->
-    W.float w (requestedRect (screenRect $ W.screenDetail $ W.current ws) attributes) ws
+  attributes <- liftX $ withDisplay \d -> liftIO $ getWindowAttributes d w
+  doF \ws ->
+    W.float w (requestedRect (screenRect . W.screenDetail $ W.current ws) attributes) ws
 
 -- | ウィンドウが要求した位置と大きさを、画面に対する比率に変換します。
 -- 他のモニタの上にある場合は0から1の範囲を超えます。
 requestedRect :: Rectangle -> WindowAttributes -> W.RationalRect
 requestedRect screen attributes =
   W.RationalRect
-    ((toInteger (wa_x attributes) - toInteger (rect_x screen)) % screenWidth)
-    ((toInteger (wa_y attributes) - toInteger (rect_y screen)) % screenHeight)
-    (toInteger (wa_width attributes) % screenWidth)
-    (toInteger (wa_height attributes) % screenHeight)
+    ((toInteger attributes.wa_x - toInteger screen.rect_x) % screenWidth)
+    ((toInteger attributes.wa_y - toInteger screen.rect_y) % screenHeight)
+    (toInteger attributes.wa_width % screenWidth)
+    (toInteger attributes.wa_height % screenHeight)
  where
-  screenWidth = toInteger $ rect_width screen
-  screenHeight = toInteger $ rect_height screen
+  screenWidth = toInteger screen.rect_width
+  screenHeight = toInteger screen.rect_height

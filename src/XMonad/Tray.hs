@@ -7,9 +7,8 @@
 -- アイコンが増えてトレイが一定割合を超えた時だけxmobarの表示が左へ縮みます。
 module XMonad.Tray (trayEventHook, refreshTrayPadding) where
 
-import Control.Monad
 import Data.List qualified as L
-import Data.Monoid
+import Himari
 import TrayPadding
 import XMonad
 import XMonad.Hooks.StatusBar
@@ -28,7 +27,7 @@ instance ExtensionClass TrayWindow where
 trayEventHook :: Event -> X All
 trayEventHook ConfigureEvent{ev_window = w, ev_width = width} = do
   whenX (isTrayWindow w) $ do
-    XS.put $ TrayWindow $ Just w
+    XS.put . TrayWindow $ Just w
     setTrayPadding $ fromIntegral width
   mempty
 trayEventHook DestroyWindowEvent{ev_window = w} = do
@@ -53,7 +52,7 @@ isTrayWindow w = do
 refreshTrayPadding :: X ()
 refreshTrayPadding = do
   tray <- findTray
-  XS.put $ TrayWindow $ fst <$> tray
+  XS.put . TrayWindow $ fst <$> tray
   setTrayPadding $ maybe 0 (fromIntegral . snd) tray
 
 -- | トレイのウィンドウを判定します。
@@ -73,19 +72,21 @@ setTrayPadding trayWidth = do
 
 -- | xmobarとトレイを置いているモニタ0の幅を取得します。
 getScreen0Width :: X Int
-getScreen0Width = withWindowSet $ \ws ->
-  return $
-    maybe 0 (fromIntegral . rect_width . screenRect . W.screenDetail) $
-      L.find ((== 0) . W.screen) (W.screens ws)
+getScreen0Width =
+  withWindowSet $
+    return
+      . maybe 0 (fromIntegral . rect_width . screenRect . W.screenDetail)
+      . L.find ((== 0) . W.screen)
+      . W.screens
 
 -- | 既に動いているトレイのウィンドウとその幅を探します。
 findTray :: X (Maybe (Window, Dimension))
-findTray = withDisplay $ \dpy -> do
+findTray = withDisplay \dpy -> do
   rootw <- asks theRoot
-  (_, _, ws) <- io $ queryTree dpy rootw
+  (_, _, ws) <- liftIO $ queryTree dpy rootw
   trays <- filterM (runQuery isTray) ws
   case trays of
     [] -> return Nothing
     -- 見つけてから属性を取るまでの間にトレイが終了していれば、
     -- 例外で止めずにトレイが無いものとして扱います。
-    (tray : _) -> fmap (\wa -> (tray, fromIntegral $ wa_width wa)) <$> safeGetWindowAttributes tray
+    (tray : _) -> fmap (\wa -> (tray, fromIntegral wa.wa_width)) <$> safeGetWindowAttributes tray

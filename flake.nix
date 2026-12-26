@@ -9,6 +9,13 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # himariのflakeはhaskell.nixなどに依存しているので、
+    # それらを`flake.lock`に入れないようにソースだけを使います。
+    # 更新する時は`.hlint.yaml`と`fourmolu.yaml`も同じバージョンのものに更新してください。
+    himari-src = {
+      url = "github:ncaq/himari/v1.2.0.0";
+      flake = false;
+    };
   };
 
   outputs =
@@ -34,6 +41,10 @@
           # cabalは開発環境の`PATH`にある同じGHCを使います。
           haskellPackages = pkgs.haskellPackages.override {
             overrides = hself: hsuper: {
+              # nixpkgsのhimariは古い上にbrokenに指定されているので、
+              # リリースのソースから組みます。
+              himari = hself.callCabal2nix "himari" inputs.himari-src { };
+
               # xmobar with flags
               xmobar = pkgs.haskell.lib.compose.enableCabalFlag "with_datezone" (
                 pkgs.haskell.lib.compose.enableCabalFlag "with_threaded" hsuper.xmobar
