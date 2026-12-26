@@ -64,7 +64,7 @@ myKeys hostChassis conf@XConfig{modMask} =
     , ("M-v", runOrRaiseNext "copyq-show" (className =? "copyq"))
     , ("M-S-v", runOrRaiseNext "vlc" (className =? "vlc"))
     , ("M-z", runOrRaiseNext "pear-desktop" (className =? "com.github.th_ch.youtube_music"))
-    , ("M-S-z", runOrRaiseNext "zoom-fix-v4l" (className =? "zoom"))
+    , ("M-S-z", runOrRaiseNext "zoom" (className =? "zoom"))
     ]
     <> Map.fromList
       [ ((m .|. modMask, k), windows $ f i)
