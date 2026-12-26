@@ -8,6 +8,7 @@ import XMonad
 import XMonad.Actions.WindowGo
 import XMonad.StackSet
 import XMonad.Util.EZConfig
+import XMonad.Util.Run
 
 myKeys :: HostChassis -> XConfig Layout -> Map (KeyMask, KeySym) (X ())
 myKeys hostChassis conf@XConfig{modMask} =
@@ -49,7 +50,12 @@ myKeys hostChassis conf@XConfig{modMask} =
     , ("M-S-d", runOrRaiseNext "jd.sh" (className =? "Jdim"))
     , ("M-h", runOrRaiseNext "firefox" (className ~? "firefox"))
     , ("M-t", runOrRaiseNext "alacritty" (className =? "Alacritty"))
-    , ("M-n", runOrRaiseNext "emacsclient-with-fallback" (className =? "Emacs"))
+    ,
+      ( "M-n"
+      , raiseNextMaybe
+          (safeSpawn "emacsclient" ["--create-frame", "--no-wait", "--alternate-editor=emacs"])
+          (className =? "Emacs")
+      )
     , ("M-s", runOrRaiseNext "slack" (className =? "Slack"))
     , ("M-f", runOrRaiseNext "nautilus" (className =? "org.gnome.Nautilus"))
     , ("M-g", runOrRaiseNext "gimp" (className ~? "Gimp"))
@@ -61,7 +67,7 @@ myKeys hostChassis conf@XConfig{modMask} =
     , ("M-m", runOrRaiseNext "thunderbird" (className ~? "thunderbird"))
     , ("M-S-m", runOrRaiseNext "smplayer" (className =? "smplayer"))
     , ("M-w", runOrRaiseNext "eog" (className =? "Eog"))
-    , ("M-v", runOrRaiseNext "copyq-show" (className =? "copyq"))
+    , ("M-v", raiseNextMaybe (safeSpawn "copyq" ["show"]) (className =? "copyq"))
     , ("M-S-v", runOrRaiseNext "vlc" (className =? "vlc"))
     , ("M-z", runOrRaiseNext "pear-desktop" (className =? "com.github.th_ch.youtube_music"))
     , ("M-S-z", runOrRaiseNext "zoom" (className =? "zoom"))
